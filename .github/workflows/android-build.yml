@@ -1,0 +1,42 @@
+name: T5Jool Android Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git curl unzip meson ninja-build pkg-config python3 make glslang-tools
+
+      - name: Setup Android environment
+        run: bash tools/android/setup.sh
+
+      - name: Build T5Jool APK
+        run: bash tools/t5/build_android.sh
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: T5Jool-ARM64-v8.2
+          path: out/*.apk
+          if-no-files-found: error
